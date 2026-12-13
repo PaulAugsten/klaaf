@@ -1,0 +1,35 @@
+name: Renovate
+
+# Config: .github/renovate.json5
+# No pull_request trigger, so fork PRs can't reach CI_AUTOMATION_TOKEN.
+on:
+    schedule:
+        # Every 2h on Mondays so later runs rebase PRs behind an earlier automerge
+        - cron: "0 */2 * * 1"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: renovate
+    cancel-in-progress: false
+
+jobs:
+    renovate:
+        runs-on: ubuntu-latest
+        timeout-minutes: 30
+        env:
+            # Fine-grained PAT; README.md > Repository setup lists its permissions.
+            RENOVATE_TOKEN: ${{ secrets.CI_AUTOMATION_TOKEN }}
+        steps:
+            - name: Skip until CI_AUTOMATION_TOKEN is set
+              if: env.RENOVATE_TOKEN == ''
+              run: echo "::warning::Add the CI_AUTOMATION_TOKEN secret to enable Renovate."
+            - uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
+              if: env.RENOVATE_TOKEN != ''
+              with:
+                  token: ${{ env.RENOVATE_TOKEN }}
+              env:
+                  RENOVATE_REPOSITORIES: ${{ github.repository }}
+                  RENOVATE_GIT_AUTHOR: ${{ vars.RENOVATE_GIT_AUTHOR || 'renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>' }}

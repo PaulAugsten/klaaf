@@ -1,0 +1,5 @@
+minimumReleaseAge: 4320 # 3 days in minutes, matches minimumReleaseAge in .github/renovate.json5
+
+# Dependencies allowed to run install scripts; everything else is blocked.
+allowBuilds:
+    esbuild: true

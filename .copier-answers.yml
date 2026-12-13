@@ -1,0 +1,14 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v0.2.2
+_src_path: git@github.com:PaulAugsten/project-template.git
+author_email: 58978786+PaulAugsten@users.noreply.github.com
+author_name: PaulAugsten
+description: Linux desktop app for WhatsApp Web. Not affiliated with WhatsApp or Meta.
+github_owner: PaulAugsten
+license: MIT
+node_version: '26'
+project_name: Klaaf
+project_slug: klaaf
+project_type: node-ts
+public_repo: true
+required_reviews: 0

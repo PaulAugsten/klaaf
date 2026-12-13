@@ -1,0 +1,53 @@
+{
+    "name": "klaaf",
+    "version": "0.0.0-development",
+    "description": "Linux desktop app for WhatsApp Web. Not affiliated with WhatsApp or Meta.",
+    "private": true,
+    "type": "module",
+    "license": "MIT",
+    "author": "PaulAugsten <58978786+PaulAugsten@users.noreply.github.com>",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/PaulAugsten/klaaf.git"
+    },
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "dev": "tsx watch src/index.ts",
+        "format": "biome format --write .",
+        "knip": "knip",
+        "lint": "biome check .",
+        "lint:fix": "biome check --write .",
+        "postinstall": "node scripts/postinstall-precommit.mjs",
+        "release:dry-run": "semantic-release --dry-run --no-ci",
+        "test": "vitest run",
+        "test:coverage": "vitest run --coverage",
+        "test:watch": "vitest",
+        "typecheck": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.6.10",
+        "@semantic-release/changelog": "^7.0.0",
+        "@semantic-release/git": "^11.0.1",
+        "@types/node": "^26",
+        "@vitest/coverage-v8": "^5.1.2",
+        "knip": "^6.51.1",
+        "semantic-release": "^26.0.1",
+        "tsx": "^4.23.15",
+        "typescript": "^7.0.2",
+        "vitest": "^5.1.2"
+    },
+    "packageManager": "pnpm@11.29.0",
+    "engines": {
+        "node": ">=26",
+        "pnpm": ">=11"
+    }
+}

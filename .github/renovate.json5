@@ -1,0 +1,34 @@
+{
+    $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+    // Pins new actions to SHAs, as setup-github.sh's Actions policy requires.
+    extends: ['config:recommended', 'helpers:pinGitHubActionDigests'],
+    enabledManagers: ['npm', 'github-actions', 'pre-commit'],
+    // Renovate's pre-commit manager is opt-in.
+    'pre-commit': { enabled: true },
+    labels: ['dependencies'],
+    prConcurrentLimit: 10,
+    prHourlyLimit: 0,
+    // Matches minimumReleaseAge in pnpm-workspace.yaml; security updates bypass both.
+    minimumReleaseAge: '3 days',
+    rangeStrategy: 'bump',
+    semanticCommits: 'enabled',
+    automergeStrategy: 'squash',
+    // Exempts the dashboard issue from stale.yml.
+    dependencyDashboard: { labels: ['pinned'] },
+    branchPrefix: 'deps/',
+    packageRules: [
+        { matchPackageNames: ['*'], semanticCommitType: 'chore' },
+        { matchDepTypes: ['devDependencies'], semanticCommitScope: 'deps-dev' },
+        { matchManagers: ['npm'], matchUpdateTypes: ['minor', 'patch'], groupName: 'minor-and-patch' },
+        { matchManagers: ['github-actions'], matchUpdateTypes: ['minor', 'patch', 'digest'], groupName: 'github-actions' },
+        { matchManagers: ['pre-commit'], matchUpdateTypes: ['minor', 'patch'], groupName: 'pre-commit hooks' },
+        // Biome minors can reformat or add rules; keep failures out of the main group.
+        { matchPackageNames: ['@biomejs/biome'], groupName: 'biome' },
+
+        // Package families that must stay on matching versions
+        { matchPackageNames: ['vitest', '@vitest/*'], groupName: 'vitest' },
+        { matchPackageNames: ['semantic-release', '@semantic-release/*'], groupName: 'semantic-release' },
+
+        { matchUpdateTypes: ['minor', 'patch', 'digest'], automerge: true },
+    ],
+}

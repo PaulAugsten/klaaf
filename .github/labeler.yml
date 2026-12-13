@@ -1,0 +1,30 @@
+
+source:
+    - changed-files:
+          - any-glob-to-any-file:
+                - "src/**"
+
+
+tests:
+    - changed-files:
+          - any-glob-to-any-file:
+                - "**/*.test.{ts,tsx}"
+                - "tests/**"
+
+ci:
+    - changed-files:
+          - any-glob-to-any-file:
+                - ".github/**"
+                - ".pre-commit-config.yaml"
+
+dependencies:
+    - changed-files:
+          - any-glob-to-any-file:
+                - "package.json"
+                - "pnpm-lock.yaml"
+                - "pnpm-workspace.yaml"
+
+docs:
+    - changed-files:
+          - any-glob-to-any-file:
+                - "**/*.md"

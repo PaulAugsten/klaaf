@@ -1,0 +1,109 @@
+name: CI
+
+on:
+    pull_request:
+        branches: [main]
+    push:
+        branches: [main]
+
+# Cancel superseded runs on the same branch/PR to save minutes.
+concurrency:
+    group: ci-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+permissions:
+    contents: read
+
+jobs:
+    pre-commit:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - run: pipx run pre-commit run --all-files --show-diff-on-failure
+              env:
+                  SKIP: gitleaks,lint,lint-next,typecheck,build
+
+    lint:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - run: pnpm lint
+
+    typecheck:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - run: pnpm typecheck
+
+    knip:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - run: pnpm knip
+
+    unit:
+        runs-on: ubuntu-latest
+        env:
+            # Exposed as env so the upload step can be skipped until the secret exists.
+            CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - run: pnpm test:coverage
+            - name: Upload coverage
+              if: env.CODECOV_TOKEN != ''
+              uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+              with:
+                  token: ${{ env.CODECOV_TOKEN }}
+                  fail_ci_if_error: true
+
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: ./.github/actions/setup
+            - run: pnpm build
+
+    release:
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        needs: [pre-commit, lint, typecheck, knip, unit, build]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            issues: write
+            pull-requests: write
+        # Own group so a newer push to main never cancels a release mid-push.
+        concurrency:
+            group: release-main
+            cancel-in-progress: false
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  # The main ruleset's only bypass actor, so the release commit skips the PR rule.
+                  # Created by scripts/setup-github.sh.
+                  ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+            - uses: ./.github/actions/setup
+            - run: pnpm exec semantic-release
+              env:
+                  # Releases created with GITHUB_TOKEN don't trigger other workflows.
+                  GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+                  GIT_AUTHOR_NAME: ${{ vars.RELEASE_GIT_AUTHOR_NAME || 'semantic-release-bot' }}
+                  GIT_AUTHOR_EMAIL: ${{ vars.RELEASE_GIT_AUTHOR_EMAIL || 'semantic-release-bot@martynus.net' }}
+                  GIT_COMMITTER_NAME: ${{ vars.RELEASE_GIT_AUTHOR_NAME || 'semantic-release-bot' }}
+                  GIT_COMMITTER_EMAIL: ${{ vars.RELEASE_GIT_AUTHOR_EMAIL || 'semantic-release-bot@martynus.net' }}
