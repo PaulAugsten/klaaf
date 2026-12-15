@@ -27,7 +27,7 @@ importers:
         specifier: ^6.51.1
         version: 6.55.0
       semantic-release:
-        specifier: ^26.0.1
+        specifier: ^26.0.2
         version: 26.0.2(supports-color@7.2.0)
       tsx:
         specifier: ^4.23.15
