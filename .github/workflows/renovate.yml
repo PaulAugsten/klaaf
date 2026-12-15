@@ -26,7 +26,7 @@ jobs:
             - name: Skip until CI_AUTOMATION_TOKEN is set
               if: env.RENOVATE_TOKEN == ''
               run: echo "::warning::Add the CI_AUTOMATION_TOKEN secret to enable Renovate."
-            - uses: renovatebot/github-action@6ade2f452bcca36cb9f578a9ca21cb1f16894fa5 # v48.0.1
+            - uses: renovatebot/github-action@0f8f1d776438c9c3eac685549bef128e74fc332d # v48.0.2
               if: env.RENOVATE_TOKEN != ''
               with:
                   token: ${{ env.RENOVATE_TOKEN }}
